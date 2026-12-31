@@ -4,191 +4,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>For My Girl ❤️</title>
+<title>Для тебя ❤️</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#05040a;color:white;
+ margin:0;background:#000;color:white;
  min-height:100vh;overflow:hidden;
  display:flex;align-items:center;justify-content:center;
- font-family:Georgia,serif;
+ font-family:Arial,sans-serif;
 }
-main{text-align:center;width:100%;padding:15px}
+main{width:100%;text-align:center}
 h1{
- color:#ffd6e8;font-weight:normal;
- font-size:30px;letter-spacing:2px;
- text-shadow:0 0 15px #ff398e,0 0 35px #ff398e;
- animation:fade 2s both;
+ font-size:22px;font-weight:300;
+ letter-spacing:2px;margin:0 0 5px;
+ color:#eee;
+ animation:fade 2s ease both;
 }
-p{color:#d99bb9;letter-spacing:4px;font-size:10px}
-canvas{
- width:min(100%,420px);height:auto;
- display:block;margin:auto;
+canvas{display:block;width:100%;max-width:520px;height:auto;margin:auto}
+#message{
+ color:#f6a4cb;font-size:15px;line-height:1.7;
+ opacity:0;transition:2s;padding:0 20px;
 }
+#message.show{opacity:1}
 button{
- background:#a91d5c;color:white;
- border:1px solid #ff8cbd;border-radius:30px;
- padding:13px 25px;margin-top:5px;font-size:15px;
- box-shadow:0 0 20px #ff398e66;
+ background:transparent;color:#ff9bc8;
+ border:1px solid #a52d69;border-radius:25px;
+ padding:11px 24px;margin:0 0 15px;
 }
-#msg{
- opacity:0;transition:2s;color:#ffd6e8;
- line-height:1.8;margin:18px auto;max-width:300px;
-}
-#msg.show{opacity:1}
-@keyframes fade{
- from{opacity:0;transform:translateY(15px)}
- to{opacity:1;transform:translateY(0)}
-}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
 <main>
-<h1>Для тебя ❤️</h1>
-<p>MADE WITH LOVE</p>
-<canvas id="rose" width="420" height="530"></canvas>
-<button onclick="document.getElementById('msg').classList.add('show')">
-Открой моё послание 💌
+<h1>для тебя:</h1>
+<canvas id="flower" width="520" height="650"></canvas>
+<button onclick="document.getElementById('message').classList.add('show')">
+Открой моё послание ❤️
 </button>
-<div id="msg">
-Ты — самое прекрасное, что случилось в моей жизни.
-Пусть эта роза напоминает тебе о том,
-как сильно ты мне дорога. ❤️
+<div id="message">
+Ты — мой самый красивый цветок.
+Я очень рад, что ты есть в моей жизни. ❤️
 </div>
 </main>
 <script>
-const c=document.getElementById('rose');
-const ctx=c.getContext('2d');
-const W=420,H=530;
-let points=[],start=0;
+const canvas=document.getElementById('flower');
+const ctx=canvas.getContext('2d');
+const W=520,H=650;
+const dots=[];
+const TAU=Math.PI*2;
+const phrase='для тебя';
+let start=performance.now();
 
-function insidePetal(x,y,cx,cy,a,rx,ry){
- let dx=x-cx,dy=y-cy;
- let u=dx*Math.cos(a)+dy*Math.sin(a);
- let v=-dx*Math.sin(a)+dy*Math.cos(a);
- return u*u/(rx*rx)+v*v/(ry*ry)<1;
-}
-
-// Формируем цветок из множества маленьких символов
-const glyphs=['✦','·','✧','♥','+','*','♡','•','⋆'];
-
-for(let y=55;y<245;y+=7){
- for(let x=95;x<325;x+=7){
-  let found=false;
-  for(let i=0;i<9;i++){
-   let a=i*Math.PI*2/9;
-   let cx=210+36*Math.cos(a);
-   let cy=155+36*Math.sin(a);
-   if(insidePetal(x,y,cx,cy,a,31,66)){
-    found=true;break;
-   }
-  }
-  let dx=x-210,dy=y-155;
-  if(dx*dx+dy*dy<24*24)found=true;
-  if(found){
-   points.push({
-    x:x+(Math.random()-.5)*5,
-    y:y+(Math.random()-.5)*5,
-    char:glyphs[Math.random()*glyphs.length|0],
-    color:Math.random(),
-    delay:Math.random()*.55,
-    size:7+Math.random()*5,
-    phase:Math.random()*7
+function addPetal(layer,angle,length,width){
+ const nu=28,nv=9;
+ for(let i=0;i<=nu;i++){
+  let u=(i+.2)/(nu+1);
+  for(let j=-nv;j<=nv;j++){
+   let v=j/nv;
+   let taper=Math.pow(Math.sin(Math.PI*u),.72);
+   let spread=width*taper;
+   let radial=length*u;
+   let side=v*spread;
+   let x=Math.cos(angle)*radial-Math.sin(angle)*side;
+   let y=Math.sin(angle)*radial+Math.cos(angle)*side;
+   let z=layer*15+Math.sin(Math.PI*u)*24+
+         (1-v*v)*13- Math.abs(v)*5;
+   // Изгиб краёв лепестка
+   z+=Math.pow(Math.abs(v),2)*u*13;
+   dots.push({
+    x,y,z,
+    layer,
+    delay:Math.random()*.65+
+      u*.12+layer*.045,
+    size:7.5+Math.random()*1.5,
+    bright:Math.random(),
+    phase:Math.random()*TAU
    });
   }
  }
 }
 
-// Стебель
-for(let y=230;y<420;y+=7){
- for(let x=-16;x<=16;x+=7){
-  if(Math.abs(x)<(y-230)*.09+2){
-   points.push({
-    x:210+x,y,
-    char:glyphs[Math.random()*glyphs.length|0],
-    color:.15+Math.random()*.2,
-    delay:.4+Math.random()*.4,
-    size:8+Math.random()*3,
-    phase:Math.random()*7
-   });
-  }
+// Центральные закрученные лепестки
+for(let l=0;l<5;l++){
+ let count=7+l*2;
+ for(let k=0;k<count;k++){
+  let a=TAU*k/count+l*.37;
+  addPetal(l,a,45+l*13,17+l*2);
  }
 }
 
-// Листья
-for(let t=0;t<1;t+=.035){
- for(let side of [-1,1]){
-  let x=210+side*t*90;
-  let y=310-t*45+Math.sin(t*Math.PI)*15;
-  for(let j=0;j<3;j++){
-   points.push({
-    x:x+side*(Math.random()-.5)*20,
-    y:y+(Math.random()-.5)*22,
-    char:glyphs[Math.random()*glyphs.length|0],
-    color:.12+Math.random()*.2,
-    delay:.65+Math.random()*.2,
-    size:8+Math.random()*3,
-    phase:Math.random()*7
-   });
-  }
- }
+// Большие внешние лепестки
+for(let k=0;k<13;k++){
+ let a=TAU*k/13;
+ addPetal(5,a,125,29);
 }
 
-points.sort((a,b)=>a.delay-b.delay);
+// Дополнительный слой для объёма
+for(let k=0;k<15;k++){
+ let a=TAU*k/15+.18;
+ addPetal(6,a,105,25);
+}
 
-let particles=Array.from({length:65},()=>({
- x:Math.random()*W,y:Math.random()*H,
- size:Math.random()*2+1,
- phase:Math.random()*7
-}));
+function project(p,time){
+ const rot=time*.00007;
+ let x=p.x*Math.cos(rot)-p.y*Math.sin(rot);
+ let y=p.x*Math.sin(rot)+p.y*Math.cos(rot);
+ let z=p.z;
+ const tilt=.17;
+ let yy=y*Math.cos(tilt)-z*Math.sin(tilt);
+ let zz=y*Math.sin(tilt)+z*Math.cos(tilt);
+ let perspective=430/(430+zz);
+ return {
+  x:260+x*perspective*1.35,
+  y:325+yy*perspective*1.35,
+  scale:perspective,
+  depth:zz
+ };
+}
 
 function draw(time){
  ctx.clearRect(0,0,W,H);
- let elapsed=Math.min(1,(time-start)/6500);
 
- // Свет вокруг розы
- let glow=ctx.createRadialGradient(210,165,5,210,190,180);
- glow.addColorStop(0,'#a91b5130');
- glow.addColorStop(1,'#05040a00');
+ // Мягкое розовое свечение под цветком
+ let glow=ctx.createRadialGradient(260,330,5,260,330,220);
+ glow.addColorStop(0,'rgba(190,15,85,.16)');
+ glow.addColorStop(1,'rgba(0,0,0,0)');
  ctx.fillStyle=glow;
  ctx.fillRect(0,0,W,H);
 
- // Плавающие светлячки
- particles.forEach(p=>{
-  let alpha=.25+.5*(.5+.5*Math.sin(time/600+p.phase));
-  ctx.fillStyle=`rgba(255,145,205,${alpha})`;
-  ctx.shadowBlur=12;ctx.shadowColor='#ff4a9b';
-  ctx.beginPath();
-  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
-  ctx.fill();
-  p.y-=.18;
-  if(p.y<0){p.y=H;p.x=Math.random()*W}
- });
- ctx.shadowBlur=0;
+ const progress=Math.min(1,(time-start)/7000);
+ const visible=dots.filter(p=>progress>p.delay);
+ const sorted=visible.map(p=>({
+  p,screen:project(p,time)
+ })).sort((a,b)=>a.screen.depth-b.screen.depth);
 
- // Постепенное появление текстовых символов
- points.forEach(p=>{
-  let local=Math.max(0,Math.min(1,(elapsed-p.delay)/.32));
-  if(!local)return;
-  let twinkle=.65+.35*Math.sin(time/350+p.phase);
-  let color=p.color;
-  let r=255,g=75+color*145,b=145+color*105;
-  ctx.globalAlpha=local*twinkle;
-  ctx.fillStyle=`rgb(${r},${g},${b})`;
-  ctx.font=`${p.size}px Georgia`;
-  ctx.shadowBlur=8;
-  ctx.shadowColor='#ff3995';
-  ctx.fillText(p.char,p.x,p.y);
- });
- ctx.globalAlpha=1;
- ctx.shadowBlur=0;
-
+ for(let item of sorted){
+  const p=item.p,s=item.screen;
+  const fade=Math.min(1,(progress-p.delay)*8);
+  const twinkle=.7+.3*Math.sin(time*.003+p.phase);
+  let white=p.bright>.78;
+  let red=white?'255':'255';
+  let green=white?'222':String(65+p.layer*9);
+  let blue=white?'242':String(145+p.layer*10);
+  let alpha=fade*twinkle*(.75+progress*.25);
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.font=`${p.size*s.scale}px Arial`;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillStyle=`rgb(${red},${green},${blue})`;
+  ctx.shadowColor=white?'#fff0fa':'#ff1681';
+  ctx.shadowBlur=white?9:12;
+  ctx.fillText(phrase,s.x,s.y);
+  ctx.restore();
+ }
  requestAnimationFrame(draw);
 }
-start=performance.now();
 requestAnimationFrame(draw);
 </script>
-</body>
-</html>
 </body>
 </html>
