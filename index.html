@@ -1,0 +1,140 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; overflow:hidden;
+  background:radial-gradient(ellipse at center,#251020 0%,#100a13 55%,#050509 100%);
+  color:white; font-family:Georgia,serif;
+  display:flex; align-items:center; justify-content:center;
+}
+.scene { text-align:center; position:relative; z-index:2; padding:20px; }
+h1 {
+  font-size:clamp(27px,7vw,38px); font-weight:normal;
+  color:#ffd6e7; text-shadow:0 0 20px #ff4b91;
+  animation:appear 2s both;
+}
+.subtitle { color:#d8a9c0; letter-spacing:3px; font-size:12px; }
+.flower {
+  position:relative; width:220px; height:300px;
+  margin:20px auto 5px;
+}
+.stem {
+  position:absolute; width:5px; height:170px;
+  background:linear-gradient(90deg,#174b2c,#63b56b,#174b2c);
+  left:108px; top:100px; border-radius:100%;
+  transform:scaleY(0); transform-origin:top;
+  animation:stem 2s 1s forwards;
+}
+.leaf {
+  position:absolute; width:65px; height:28px;
+  background:linear-gradient(135deg,#70b86d,#174d2b);
+  border-radius:100% 0 100% 0;
+  opacity:0; animation:leaf 1s 2.4s forwards;
+}
+.leaf.one { top:190px; left:45px; transform:rotate(20deg); }
+.leaf.two { top:225px; left:108px; transform:rotate(190deg); }
+.bloom {
+  position:absolute; width:130px; height:120px;
+  top:30px; left:45px;
+  transform:scale(.1); animation:bloom 2s 2s cubic-bezier(.2,.8,.2,1) forwards;
+  filter:drop-shadow(0 0 18px #ff3d85);
+}
+.petal {
+  position:absolute; width:53px; height:76px;
+  left:38px; top:12px;
+  border-radius:70% 30% 65% 35%;
+  background:linear-gradient(145deg,#ffd0e2 0%,#ff5b9b 38%,#a90048 100%);
+  transform-origin:50% 90%;
+  box-shadow:inset -7px -5px 12px #71002e88;
+}
+.petal:nth-child(1) { transform:rotate(0deg) translateY(-13px); }
+.petal:nth-child(2) { transform:rotate(45deg) translateY(-13px); }
+.petal:nth-child(3) { transform:rotate(90deg) translateY(-13px); }
+.petal:nth-child(4) { transform:rotate(135deg) translateY(-13px); }
+.petal:nth-child(5) { transform:rotate(180deg) translateY(-13px); }
+.petal:nth-child(6) { transform:rotate(225deg) translateY(-13px); }
+.petal:nth-child(7) { transform:rotate(270deg) translateY(-13px); }
+.petal:nth-child(8) { transform:rotate(315deg) translateY(-13px); }
+.core {
+  position:absolute; width:49px; height:49px;
+  left:40px; top:28px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffbdd5,#ed176b 55%,#77002f);
+  box-shadow:0 0 18px #ff8ab9;
+}
+button {
+  border:1px solid #ff8ab9; background:#a52259;
+  color:white; padding:13px 25px; border-radius:30px;
+  font-size:15px; margin-top:20px;
+  box-shadow:0 0 20px #ff438555;
+}
+#message {
+  max-width:300px; margin:20px auto 0;
+  color:#ffd4e5; line-height:1.7;
+  opacity:0; transition:opacity 2s;
+}
+#message.show { opacity:1; }
+.spark {
+  position:absolute; color:#ff9fc6;
+  animation:float linear infinite;
+  opacity:0; pointer-events:none;
+}
+@keyframes stem { to { transform:scaleY(1); } }
+@keyframes bloom { to { transform:scale(1); } }
+@keyframes leaf { to { opacity:1; } }
+@keyframes appear {
+  from { opacity:0; transform:translateY(15px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes float {
+  0% { transform:translateY(20px) scale(.5); opacity:0; }
+  20% { opacity:.8; }
+  100% { transform:translateY(-110vh) scale(1.4); opacity:0; }
+}
+</style>
+</head>
+<body>
+<div class="scene">
+  <h1>Для тебя ❤️</h1>
+  <div class="subtitle">A LITTLE GIFT FROM MY HEART</div>
+  <div class="flower">
+    <div class="stem"></div>
+    <div class="leaf one"></div>
+    <div class="leaf two"></div>
+    <div class="bloom">
+      <div class="petal"></div><div class="petal"></div>
+      <div class="petal"></div><div class="petal"></div>
+      <div class="petal"></div><div class="petal"></div>
+      <div class="petal"></div><div class="petal"></div>
+      <div class="core"></div>
+    </div>
+  </div>
+  <button onclick="showMessage()">Открой моё послание 💌</button>
+  <div id="message">
+    Ты делаешь мой мир прекраснее.
+    Спасибо, что ты есть в моей жизни.
+    Эта роза — маленькая частичка моей любви к тебе. ❤️
+  </div>
+</div>
+<script>
+function showMessage() {
+  document.getElementById('message').classList.add('show');
+}
+for(let i=0;i<35;i++){
+  const s=document.createElement('div');
+  s.className='spark';
+  s.textContent=['✦','♥','·','✧'][Math.floor(Math.random()*4)];
+  s.style.left=Math.random()*100+'vw';
+  s.style.top=(60+Math.random()*50)+'vh';
+  s.style.animationDuration=(5+Math.random()*8)+'s';
+  s.style.animationDelay=(-Math.random()*10)+'s';
+  document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
