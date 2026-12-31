@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -6,69 +7,188 @@
 <title>For My Girl ❤️</title>
 <style>
 *{box-sizing:border-box}
-  body {
-  margin:0; min-height:100vh; overflow:hidden;
-  background:radial-gradient(ellipse at center,#251020 0%,#100a13 55%,#050509 100%);
-  color:white; font-family:Georgia,serif;
-  display:flex; align-items:center; justify-content:center;
+body{
+ margin:0;background:#05040a;color:white;
+ min-height:100vh;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;
+ font-family:Georgia,serif;
 }
-.scene { text-align:center; position:relative; z-index:2; padding:20px; }
-h1 {
-  font-size:clamp(27px,7vw,38px); font-weight:normal;
-  color:#ffd6e7; text-shadow:0 0 20px #ff4b91;
-  animation:appear 2s both;
+main{text-align:center;width:100%;padding:15px}
+h1{
+ color:#ffd6e8;font-weight:normal;
+ font-size:30px;letter-spacing:2px;
+ text-shadow:0 0 15px #ff398e,0 0 35px #ff398e;
+ animation:fade 2s both;
 }
-.subtitle { color:#d8a9c0; letter-spacing:3px; font-size:12px; }
-.flower {
-  position:relative; width:220px; height:300px;
-  margin:20px auto 5px;
+p{color:#d99bb9;letter-spacing:4px;font-size:10px}
+canvas{
+ width:min(100%,420px);height:auto;
+ display:block;margin:auto;
 }
-.stem {
-  position:absolute; width:5px; height:170px;
-  background:linear-gradient(90deg,#174b2c,#63b56b,#174b2c);
-  left:108px; top:100px; border-radius:100%;
-  transform:scaleY(0); transform-origin:top;
-  animation:stem 2s 1s forwards;
+button{
+ background:#a91d5c;color:white;
+ border:1px solid #ff8cbd;border-radius:30px;
+ padding:13px 25px;margin-top:5px;font-size:15px;
+ box-shadow:0 0 20px #ff398e66;
 }
-.leaf {
-  position:absolute; width:65px; height:28px;
-  background:linear-gradient(135deg,#70b86d,#174d2b);
-  border-radius:100% 0 100% 0;
-  opacity:0; animation:leaf 1s 2.4s forwards;
+#msg{
+ opacity:0;transition:2s;color:#ffd6e8;
+ line-height:1.8;margin:18px auto;max-width:300px;
 }
-.leaf.one { top:190px; left:45px; transform:rotate(20deg); }
-.leaf.two { top:225px; left:108px; transform:rotate(190deg); }
-.bloom {
-  position:absolute; width:130px; height:120px;
-  top:30px; left:45px;
-  transform:scale(.1); animation:bloom 2s 2s cubic-bezier(.2,.8,.2,1) forwards;
-  filter:drop-shadow(0 0 18px #ff3d85);
+#msg.show{opacity:1}
+@keyframes fade{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
 }
-.petal {
-  position:absolute; width:53px; height:76px;
-  left:38px; top:12px;
-  border-radius:70% 30% 65% 35%;
-  background:linear-gradient(145deg,#ffd0e2 0%,#ff5b9b 38%,#a90048 100%);
-  transform-origin:50% 90%;
-  box-shadow:inset -7px -5px 12px #71002e88;
+</style>
+</head>
+<body>
+<main>
+<h1>Для тебя ❤️</h1>
+<p>MADE WITH LOVE</p>
+<canvas id="rose" width="420" height="530"></canvas>
+<button onclick="document.getElementById('msg').classList.add('show')">
+Открой моё послание 💌
+</button>
+<div id="msg">
+Ты — самое прекрасное, что случилось в моей жизни.
+Пусть эта роза напоминает тебе о том,
+как сильно ты мне дорога. ❤️
+</div>
+</main>
+<script>
+const c=document.getElementById('rose');
+const ctx=c.getContext('2d');
+const W=420,H=530;
+let points=[],start=0;
+
+function insidePetal(x,y,cx,cy,a,rx,ry){
+ let dx=x-cx,dy=y-cy;
+ let u=dx*Math.cos(a)+dy*Math.sin(a);
+ let v=-dx*Math.sin(a)+dy*Math.cos(a);
+ return u*u/(rx*rx)+v*v/(ry*ry)<1;
 }
-.petal:nth-child(1) { transform:rotate(0deg) translateY(-13px); }
-.petal:nth-child(2) { transform:rotate(45deg) translateY(-13px); }
-.petal:nth-child(3) { transform:rotate(90deg) translateY(-13px); }
-.petal:nth-child(4) { transform:rotate(135deg) translateY(-13px); }
-.petal:nth-child(5) { transform:rotate(180deg) translateY(-13px); }
-.petal:nth-child(6) { transform:rotate(225deg) translateY(-13px); }
-.petal:nth-child(7) { transform:rotate(270deg) translateY(-13px); }
-.petal:nth-child(8) { transform:rotate(315deg) translateY(-13px); }
-.core {
-  position:absolute; width:49px; height:49px;
-  left:40px; top:28px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#ffbdd5,#ed176b 55%,#77002f);
-  box-shadow:0 0 18px #ff8ab9;
+
+// Формируем цветок из множества маленьких символов
+const glyphs=['✦','·','✧','♥','+','*','♡','•','⋆'];
+
+for(let y=55;y<245;y+=7){
+ for(let x=95;x<325;x+=7){
+  let found=false;
+  for(let i=0;i<9;i++){
+   let a=i*Math.PI*2/9;
+   let cx=210+36*Math.cos(a);
+   let cy=155+36*Math.sin(a);
+   if(insidePetal(x,y,cx,cy,a,31,66)){
+    found=true;break;
+   }
+  }
+  let dx=x-210,dy=y-155;
+  if(dx*dx+dy*dy<24*24)found=true;
+  if(found){
+   points.push({
+    x:x+(Math.random()-.5)*5,
+    y:y+(Math.random()-.5)*5,
+    char:glyphs[Math.random()*glyphs.length|0],
+    color:Math.random(),
+    delay:Math.random()*.55,
+    size:7+Math.random()*5,
+    phase:Math.random()*7
+   });
+  }
+ }
 }
-button {
-  border:1px solid #ff8ab9; background:#a52259;
-  color:white; padding:13px 25px; border-radius:30px;
-  font-size:15px; margin-top:20px;
-  box-shadow:0 0 20px #ff438555;
+
+// Стебель
+for(let y=230;y<420;y+=7){
+ for(let x=-16;x<=16;x+=7){
+  if(Math.abs(x)<(y-230)*.09+2){
+   points.push({
+    x:210+x,y,
+    char:glyphs[Math.random()*glyphs.length|0],
+    color:.15+Math.random()*.2,
+    delay:.4+Math.random()*.4,
+    size:8+Math.random()*3,
+    phase:Math.random()*7
+   });
+  }
+ }
 }
+
+// Листья
+for(let t=0;t<1;t+=.035){
+ for(let side of [-1,1]){
+  let x=210+side*t*90;
+  let y=310-t*45+Math.sin(t*Math.PI)*15;
+  for(let j=0;j<3;j++){
+   points.push({
+    x:x+side*(Math.random()-.5)*20,
+    y:y+(Math.random()-.5)*22,
+    char:glyphs[Math.random()*glyphs.length|0],
+    color:.12+Math.random()*.2,
+    delay:.65+Math.random()*.2,
+    size:8+Math.random()*3,
+    phase:Math.random()*7
+   });
+  }
+ }
+}
+
+points.sort((a,b)=>a.delay-b.delay);
+
+let particles=Array.from({length:65},()=>({
+ x:Math.random()*W,y:Math.random()*H,
+ size:Math.random()*2+1,
+ phase:Math.random()*7
+}));
+
+function draw(time){
+ ctx.clearRect(0,0,W,H);
+ let elapsed=Math.min(1,(time-start)/6500);
+
+ // Свет вокруг розы
+ let glow=ctx.createRadialGradient(210,165,5,210,190,180);
+ glow.addColorStop(0,'#a91b5130');
+ glow.addColorStop(1,'#05040a00');
+ ctx.fillStyle=glow;
+ ctx.fillRect(0,0,W,H);
+
+ // Плавающие светлячки
+ particles.forEach(p=>{
+  let alpha=.25+.5*(.5+.5*Math.sin(time/600+p.phase));
+  ctx.fillStyle=`rgba(255,145,205,${alpha})`;
+  ctx.shadowBlur=12;ctx.shadowColor='#ff4a9b';
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+  ctx.fill();
+  p.y-=.18;
+  if(p.y<0){p.y=H;p.x=Math.random()*W}
+ });
+ ctx.shadowBlur=0;
+
+ // Постепенное появление текстовых символов
+ points.forEach(p=>{
+  let local=Math.max(0,Math.min(1,(elapsed-p.delay)/.32));
+  if(!local)return;
+  let twinkle=.65+.35*Math.sin(time/350+p.phase);
+  let color=p.color;
+  let r=255,g=75+color*145,b=145+color*105;
+  ctx.globalAlpha=local*twinkle;
+  ctx.fillStyle=`rgb(${r},${g},${b})`;
+  ctx.font=`${p.size}px Georgia`;
+  ctx.shadowBlur=8;
+  ctx.shadowColor='#ff3995';
+  ctx.fillText(p.char,p.x,p.y);
+ });
+ ctx.globalAlpha=1;
+ ctx.shadowBlur=0;
+
+ requestAnimationFrame(draw);
+}
+start=performance.now();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
+</body>
+</html>
